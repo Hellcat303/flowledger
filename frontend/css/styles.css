@@ -1,0 +1,182 @@
+:root {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+body[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --border-color: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme="cyberpunk"] {
+  --bg-page: #070312;
+  --bg-surface: #120826;
+  --bg-subtle: #1f113a;
+  --border-color: #6b21a8;
+  --text-primary: #f5f3ff;
+  --text-secondary: #e9d5ff;
+  --text-muted: #a78bfa;
+  --accent: #d946ef;
+  --accent-hover: #c026d3;
+  --card-shadow: 0 0 20px rgba(217, 70, 239, 0.16);
+}
+
+body[data-theme="matcha"] {
+  --bg-page: #f3efe6;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #e6dfd1;
+  --border-color: #d4cbb8;
+  --text-primary: #1f2d1e;
+  --text-secondary: #3a5238;
+  --text-muted: #6b705c;
+  --accent: #386641;
+  --accent-hover: #2b4f32;
+  --card-shadow: 0 2px 8px rgba(56, 102, 65, 0.08);
+}
+
+body[data-theme="gold"] {
+  --bg-page: #11100e;
+  --bg-surface: #1c1917;
+  --bg-subtle: #292524;
+  --border-color: #44403c;
+  --text-primary: #fafaf9;
+  --text-secondary: #e7e5e4;
+  --text-muted: #a8a29e;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --card-shadow: 0 4px 16px rgba(217, 119, 6, 0.12);
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body[data-theme="cyberpunk"] {
+  background-image: radial-gradient(circle at 15% 10%, rgba(217, 70, 239, 0.14), transparent 35%),
+    radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.12), transparent 35%);
+}
+
+body[data-theme] header,
+body[data-theme] .bg-white {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: var(--card-shadow);
+}
+
+body[data-theme] .bg-slate-100,
+body[data-theme] .bg-slate-50\/60 {
+  background-color: var(--bg-subtle) !important;
+}
+
+body[data-theme] .border-slate-200,
+body[data-theme] .border-slate-100 {
+  border-color: var(--border-color) !important;
+}
+
+body[data-theme] .bg-indigo-600 {
+  background-color: var(--accent) !important;
+}
+
+body[data-theme] .hover\:bg-indigo-700:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+body[data-theme] .text-indigo-600 {
+  color: var(--accent) !important;
+}
+
+/* Dark-surface text & input overrides for Dark, Cyberpunk, and Midnight Gold */
+body[data-theme="dark"] .text-slate-900,
+body[data-theme="dark"] .text-slate-800,
+body[data-theme="cyberpunk"] .text-slate-900,
+body[data-theme="cyberpunk"] .text-slate-800,
+body[data-theme="gold"] .text-slate-900,
+body[data-theme="gold"] .text-slate-800 {
+  color: var(--text-primary) !important;
+}
+
+body[data-theme="dark"] .text-slate-700,
+body[data-theme="dark"] .text-slate-600,
+body[data-theme="cyberpunk"] .text-slate-700,
+body[data-theme="cyberpunk"] .text-slate-600,
+body[data-theme="gold"] .text-slate-700,
+body[data-theme="gold"] .text-slate-600 {
+  color: var(--text-secondary) !important;
+}
+
+body[data-theme="dark"] .text-slate-500,
+body[data-theme="dark"] .text-slate-400,
+body[data-theme="cyberpunk"] .text-slate-500,
+body[data-theme="cyberpunk"] .text-slate-400,
+body[data-theme="gold"] .text-slate-500,
+body[data-theme="gold"] .text-slate-400 {
+  color: var(--text-muted) !important;
+}
+
+body[data-theme="dark"] input,
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea,
+body[data-theme="cyberpunk"] input,
+body[data-theme="cyberpunk"] select,
+body[data-theme="cyberpunk"] textarea,
+body[data-theme="gold"] input,
+body[data-theme="gold"] select,
+body[data-theme="gold"] textarea {
+  background-color: var(--bg-page) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+.tab-active {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.tab-inactive {
+  color: var(--text-secondary);
+}
+
+.tab-inactive:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 45;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.68), 0 0 0 3px var(--accent), 0 0 24px rgba(99, 102, 241, 0.55);
+  pointer-events: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-popover {
+  position: fixed;
+  z-index: 50;
+  width: min(340px, calc(100vw - 24px));
+  transition: top 0.25s ease, left 0.25s ease;
+}
