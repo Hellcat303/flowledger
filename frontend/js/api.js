@@ -244,6 +244,45 @@
       safeSetStorage(DEMO_SESSION_KEY, user.id);
       return { id: user.id, name: user.name, email: user.email };
     },
+    async getAuthConfig() {
+      const res = await tryServerFetch('/api/auth/config', { method: 'GET' });
+      if (res && res.ok && res.body) return res.body;
+      return { googleClientId: null, googleEnabled: false };
+    },
+    async loginWithGoogle(credential) {
+      const res = await tryServerFetch('/api/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ credential })
+      });
+      if (!res) {
+        throw new Error('Google Sign-In requires the live server.');
+      }
+      if (!res.ok) throw new Error((res.body && res.body.error) || 'Google Sign-In failed');
+      safeSetStorage(TOKEN_KEY, res.body.token);
+      return res.body;
+    },
+    async linkGoogle(credential) {
+      const res = await tryServerFetch('/api/auth/link-google', {
+        method: 'POST',
+        body: JSON.stringify({ credential })
+      });
+      if (!res) {
+        throw new Error('Account linking requires the live server.');
+      }
+      if (!res.ok) throw new Error((res.body && res.body.error) || 'Could not link Google account');
+      return res.body.user;
+    },
+    async setPassword(password) {
+      const res = await tryServerFetch('/api/auth/set-password', {
+        method: 'POST',
+        body: JSON.stringify({ password })
+      });
+      if (!res) {
+        throw new Error('Updating password requires the live server.');
+      }
+      if (!res.ok) throw new Error((res.body && res.body.error) || 'Could not set password');
+      return res.body.user;
+    },
     logout() {
       safeRemoveStorage(TOKEN_KEY);
       safeRemoveStorage(DEMO_SESSION_KEY);

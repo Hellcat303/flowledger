@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen flex flex-col antialiased" data-theme="light">
@@ -55,6 +56,15 @@
           Sign In
         </button>
       </form>
+
+      <div id="googleAuthSection" class="hidden space-y-3 pt-1">
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-3 text-[11px] uppercase tracking-wider text-slate-400 font-medium">or</span>
+          <div class="border-t border-slate-200 w-full"></div>
+        </div>
+        <div id="googleSignInBtnWrap" class="flex justify-center"></div>
+      </div>
 
       <div class="pt-2 border-t border-slate-100">
         <button type="button" id="demoLoginBtn" class="w-full py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 transition flex items-center justify-center gap-2">
@@ -127,9 +137,10 @@
           <button type="button" id="openDataModalBtn" title="Manage Data" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           </button>
-          <div class="hidden md:flex items-center gap-1.5 pl-2 border-l border-slate-200">
-            <span id="userNameBadge" class="text-xs font-medium text-slate-700 max-w-[100px] truncate">Account</span>
-          </div>
+          <button type="button" id="openAccountModalBtn" title="Account &amp; Linked Logins" class="flex items-center gap-1.5 pl-2 pr-2 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span id="userNameBadge" class="hidden md:inline max-w-[100px] truncate">Account</span>
+          </button>
           <button type="button" id="logoutBtn" title="Sign Out" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
@@ -863,6 +874,46 @@
           </label>
           <button type="button" id="runBulkTxBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Import Transactions</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account & Linked Logins Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-slate-900">Account &amp; Linked Logins</h3>
+          <p id="accountModalEmail" class="text-xs text-slate-500">Signed in</p>
+        </div>
+        <button type="button" data-close-modal="accountModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Google Account</p>
+            <p id="googleLinkStatusText" class="text-xs text-slate-500">Not linked</p>
+          </div>
+          <span id="googleLinkBadge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Linked</span>
+        </div>
+        <div id="googleLinkBtnWrap" class="hidden pt-1"></div>
+        <p id="googleLinkUnavailable" class="hidden text-xs text-slate-400">Google Sign-In is not configured on this server yet (set <code>GOOGLE_CLIENT_ID</code> in Railway Variables).</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Email &amp; Password Login</p>
+            <p id="passwordStatusText" class="text-xs text-slate-500">Password active</p>
+          </div>
+        </div>
+        <form id="setPasswordForm" class="hidden space-y-2 pt-1">
+          <input id="newAccountPassword" type="password" minlength="6" required placeholder="Create password (min 6 chars)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Set Password for This Account</button>
+        </form>
       </div>
     </div>
   </div>

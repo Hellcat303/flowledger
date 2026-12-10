@@ -176,6 +176,10 @@
   }
 
   function showAuthScreen() {
+    if (typeof initGoogleAuthButton === 'function') {
+      googleFlowMode = 'auth';
+      initGoogleAuthButton();
+    }
     stopTour(false);
     applyTheme('light');
     document.getElementById('authScreen').classList.remove('hidden');
@@ -1046,6 +1050,8 @@
     window.FlowAPI.logout();
     currentUser = null;
     document.getElementById('authForm').reset();
+    document.getElementById('authError').classList.add('hidden');
+    setAuthMode('login');
     showAuthScreen();
     showToast('Signed out');
   });
@@ -1673,8 +1679,144 @@
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
+  let googleClientId = null;
+  let googleFlowMode = 'auth'; // 'auth' | 'link'
+
+  function renderAccountModal() {
+    if (!currentUser) return;
+    document.getElementById('accountModalEmail').textContent = currentUser.email || currentUser.name;
+    const statusText = document.getElementById('googleLinkStatusText');
+    const badge = document.getElementById('googleLinkBadge');
+    const linkWrap = document.getElementById('googleLinkBtnWrap');
+    const unavail = document.getElementById('googleLinkUnavailable');
+
+    if (currentUser.googleLinked) {
+      statusText.textContent = 'Linked to ' + (currentUser.googleEmail || currentUser.email);
+      badge.classList.remove('hidden');
+      linkWrap.classList.add('hidden');
+      unavail.classList.add('hidden');
+    } else {
+      statusText.textContent = 'Link Google to sign in with one click (same account, no duplicates).';
+      badge.classList.add('hidden');
+      if (googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
+        linkWrap.classList.remove('hidden');
+        unavail.classList.add('hidden');
+        linkWrap.innerHTML = '';
+        googleFlowMode = 'link';
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential
+        });
+        window.google.accounts.id.renderButton(linkWrap, {
+          theme: 'outline',
+          size: 'medium',
+          text: 'continue_with',
+          shape: 'pill'
+        });
+      } else {
+        linkWrap.classList.add('hidden');
+        unavail.classList.remove('hidden');
+      }
+    }
+
+    const pwText = document.getElementById('passwordStatusText');
+    const pwForm = document.getElementById('setPasswordForm');
+    if (currentUser.hasPassword === false) {
+      pwText.textContent = 'No password set yet (Google-only login). Add one below if you also want email login.';
+      pwForm.classList.remove('hidden');
+    } else {
+      pwText.textContent = 'Password login is active for ' + (currentUser.email || 'this account') + '.';
+      pwForm.classList.add('hidden');
+    }
+  }
+
+  async function handleGoogleCredential(response) {
+    const errEl = document.getElementById('authError');
+    if (errEl) errEl.classList.add('hidden');
+    try {
+      if (googleFlowMode === 'link' && currentUser) {
+        const updatedUser = await window.FlowAPI.linkGoogle(response.credential);
+        currentUser = updatedUser;
+        renderAccountModal();
+        showToast('Google account linked!');
+        return;
+      }
+      const res = await window.FlowAPI.loginWithGoogle(response.credential);
+      await enterSession(res.user);
+      if (res.linked) {
+        showToast('Google linked to your existing FlowLedger account!');
+      } else {
+        showToast('Welcome, ' + res.user.name);
+      }
+    } catch (err) {
+      if (googleFlowMode === 'auth' && errEl) {
+        errEl.textContent = err.message || 'Google Sign-In failed.';
+        errEl.classList.remove('hidden');
+      } else {
+        showToast(err.message || 'Could not link Google account');
+      }
+    }
+  }
+
+  function initGoogleAuthButton() {
+    if (!googleClientId || !window.google || !window.google.accounts || !window.google.accounts.id) {
+      return;
+    }
+    const section = document.getElementById('googleAuthSection');
+    const wrap = document.getElementById('googleSignInBtnWrap');
+    if (!section || !wrap) return;
+    section.classList.remove('hidden');
+    wrap.innerHTML = '';
+    googleFlowMode = 'auth';
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleCredential
+    });
+    window.google.accounts.id.renderButton(wrap, {
+      theme: 'outline',
+      size: 'large',
+      width: 340,
+      text: 'continue_with',
+      shape: 'pill'
+    });
+  }
+
+  const openAccBtn = document.getElementById('openAccountModalBtn');
+  if (openAccBtn) {
+    openAccBtn.addEventListener('click', () => {
+      renderAccountModal();
+      openModal('accountModal');
+    });
+  }
+
+  const setPwForm = document.getElementById('setPasswordForm');
+  if (setPwForm) {
+    setPwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('newAccountPassword').value;
+      try {
+        const updatedUser = await window.FlowAPI.setPassword(pw);
+        currentUser = updatedUser;
+        document.getElementById('newAccountPassword').value = '';
+        renderAccountModal();
+        showToast('Password added to your account');
+      } catch (err) {
+        showToast(err.message || 'Could not set password');
+      }
+    });
+  }
+
   (async function init() {
     setAuthMode('login');
+    const cfg = await window.FlowAPI.getAuthConfig();
+    googleClientId = cfg && cfg.googleClientId ? cfg.googleClientId : null;
+    if (googleClientId) {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        initGoogleAuthButton();
+      } else {
+        window.addEventListener('load', initGoogleAuthButton, { once: true });
+      }
+    }
     const user = await window.FlowAPI.getSession();
     if (user) {
       await enterSession(user);
