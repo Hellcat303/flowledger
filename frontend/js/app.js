@@ -1045,6 +1045,7 @@
   document.getElementById('logoutBtn').addEventListener('click', () => {
     window.FlowAPI.logout();
     currentUser = null;
+    document.getElementById('authForm').reset();
     showAuthScreen();
     showToast('Signed out');
   });
